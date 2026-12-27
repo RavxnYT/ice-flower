@@ -21,9 +21,11 @@ lake as a crystal, ready to fall again.
 
 ## Website
 
-GitHub Pages serves [`docs/`](docs/) from the `main` branch. The site loads a
-portrait or widescreen version when you select **Watch it bloom**. Both versions
-run for 16.4 seconds and loop. Use the arrow to return to the title.
+GitHub Pages serves [`docs/`](docs/) from the `main` branch. The silent animation
+starts automatically and loops every 16.4 seconds without playback controls.
+It switches between portrait and widescreen when you rotate your device.
+If you prefer reduced motion or your browser blocks autoplay, the page shows
+a still dedication.
 
 To regenerate the web videos with FFmpeg on your PATH, run
 
