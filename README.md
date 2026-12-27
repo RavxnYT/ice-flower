@@ -1,6 +1,6 @@
 # Ice Flower for Lynn Boulos
 
-**[Watch Ice Flower in your browser](https://ravxnyt.github.io/ice-flower/)**
+**[Run Ice Flower in your browser](https://ravxnyt.github.io/ice-flower/)** · [Browser source](docs/flower.js)
 
 A crystal lands on a frozen lake and opens into a flower. Its first heartbeat sends
 hundreds of flowers to the far shore. The second brings out the northern lights,
@@ -19,19 +19,25 @@ and the letters turn rose gold.
 The letters and petals scatter into grains of light. The first flower rises from the
 lake as a crystal, ready to fall again.
 
-## Website
+## Real-time browser animation
 
-GitHub Pages serves [`docs/`](docs/) from the `main` branch. The silent animation
-starts automatically and loops every 16.4 seconds without playback controls.
-It switches between portrait and widescreen when you rotate your device.
-If you prefer reduced motion or your browser blocks autoplay, the page shows
-a still dedication.
+GitHub Pages serves [`docs/`](docs/) from the `main` branch. JavaScript and WebGL 2
+draw every frame of the 16.4-second loop. The scene starts automatically, adapts
+to the screen, and has no controls. With reduced motion enabled, the renderer
+draws the completed dedication at 9.1 seconds.
 
-To regenerate the web videos with FFmpeg on your PATH, run
+- [Geometry](docs/geometry.js) builds the flower, the cut crystal, the field and the particles.
+- [Motion](docs/motion.js) controls the camera, petal hinges, heartbeats and light.
+- [Lettering](docs/lettering.js) samples the handwritten name along cubic Bézier curves.
+- [The renderer](docs/renderer.js) combines [surface shaders](docs/materials.js)
+  and [vertex and particle shaders](docs/shaders.js) with reflections and bloom.
+- [Canvas 2D](docs/fallback.js) draws a simpler version when WebGL 2 is unavailable.
+
+To run locally, serve the directory and open [localhost:8000](http://localhost:8000).
+The website needs no build step or Python packages.
 
 ```sh
-python ice_flower.py --web --video docs/assets/portrait.mp4
-python ice_flower.py --web --landscape --video docs/assets/landscape.mp4
+python -m http.server 8000 --directory docs
 ```
 
 ## Run the Python animation
@@ -52,7 +58,7 @@ python ice_flower.py --snap 9.1
 python ice_flower.py --video for_lynn_boulos.mp4  # requires ffmpeg on PATH
 ```
 
-## How it works
+## How the Python renderer works
 
 [`dedication.py`](dedication.py) draws Lynn's name with cubic Bézier curves.
 The renderer samples evenly spaced points along each stroke, giving downstrokes

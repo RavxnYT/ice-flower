@@ -14,28 +14,13 @@
   <meta property="og:image:alt" content="An ice flower on a frozen lake under the northern lights">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/bloom.svg" type="image/svg+xml">
-  <link rel="preload" as="font" href="assets/cormorant.woff2" type="font/woff2" crossorigin>
-  <link rel="preload" as="font" href="assets/cormorant-italic.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script src="flower.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script type="module" src="flower.js?v=3"></script>
 </head>
 <body>
   <main aria-label="Ice Flower for Lynn Boulos">
-    <video autoplay muted loop playsinline disablepictureinpicture disableremoteplayback
-           aria-label="A crystal blooms into an ice flower. Under the northern lights, the words ‘For Lynn Boulos’ appear in frost, turn rose gold and scatter like snow."></video>
-
-    <!-- The dedication stays visible while loading or if autoplay is unavailable. -->
-    <div id="still">
-      <picture>
-        <source media="(max-aspect-ratio: 4/5)" srcset="assets/portrait.webp">
-        <img class="scene" src="assets/landscape.webp" alt="" fetchpriority="high">
-      </picture>
-      <header>
-        <img class="bloom" src="assets/bloom.svg" alt="">
-        <h1>Ice <em>Flower</em></h1>
-        <p class="dedication">For Lynn Boulos</p>
-      </header>
-    </div>
+    <canvas role="img" aria-label="A crystal blooms into an ice flower. Under the northern lights, the words ‘For Lynn Boulos’ appear in frost, turn rose gold and scatter like snow."></canvas>
+    <noscript>Ice Flower for Lynn Boulos needs JavaScript to draw the animation.</noscript>
   </main>
 </body>
 </html>
