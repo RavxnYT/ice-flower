@@ -6,7 +6,12 @@ and **For Lynn Boulos** appears in frost. On the third, a cabin window lights up
 and the letters turn rose gold.
 
 <p align="center">
-  <img src="cover.jpg" width="360" alt="For Lynn Boulos in glowing script below a field of ice flowers and the northern lights">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" srcset="preview.webp">
+    <img src="cover.jpg" width="360" alt="For Lynn Boulos in glowing script below a field of ice flowers and the northern lights">
+  </picture>
+  <br>
+  <a href="cover.jpg">Full-size still</a> · <a href="preview.webp">Animated loop</a>
 </p>
 
 The letters and petals scatter into grains of light. The first flower rises from the
