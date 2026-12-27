@@ -1,5 +1,7 @@
 # Ice Flower for Lynn Boulos
 
+**[Watch Ice Flower in your browser](https://ravxnyt.github.io/ice-flower/)**
+
 A crystal lands on a frozen lake and opens into a flower. Its first heartbeat sends
 hundreds of flowers to the far shore. The second brings out the northern lights,
 and **For Lynn Boulos** appears in frost. On the third, a cabin window lights up
@@ -17,7 +19,20 @@ and the letters turn rose gold.
 The letters and petals scatter into grains of light. The first flower rises from the
 lake as a crystal, ready to fall again.
 
-## Run the animation
+## Website
+
+GitHub Pages serves [`docs/`](docs/) from the `main` branch. The site loads a
+portrait or widescreen version when you select **Watch it bloom**. Both versions
+run for 16.4 seconds and loop. Use the arrow to return to the title.
+
+To regenerate the web videos with FFmpeg on your PATH, run
+
+```sh
+python ice_flower.py --web --video docs/assets/portrait.mp4
+python ice_flower.py --web --landscape --video docs/assets/landscape.mp4
+```
+
+## Run the Python animation
 
 The renderer needs OpenGL 4.3. This version was tested on Windows with Python
 3.12 and Intel UHD Graphics. From the project directory, run

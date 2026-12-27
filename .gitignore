@@ -2,3 +2,5 @@ __pycache__/
 .venv/
 snaps/
 *.mp4
+!docs/assets/landscape.mp4
+!docs/assets/portrait.mp4

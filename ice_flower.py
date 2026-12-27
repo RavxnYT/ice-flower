@@ -12,6 +12,7 @@ moderngl, no 3D engine and no image files.
   python ice_flower.py                                # live preview
   python ice_flower.py --snap 0,2.3,9.3 --out snaps
   python ice_flower.py --video for_lynn_boulos.mp4    # needs ffmpeg
+  python ice_flower.py --landscape --video wide.mp4
 """
 import argparse
 import copy
@@ -859,6 +860,7 @@ void main() {
 
 LETTER_VS = '''#version 430
 in vec4 pen;
+uniform vec2 RES;
 uniform float WRITE, MELT, WARM;
 out vec3 col;
 void main() {
@@ -869,7 +871,8 @@ void main() {
     float ink = smoothstep(0., pen.w == 0. ? .16 : .025, age);
     float lift = smoothstep(0., .72, MELT-.28*r.x);
     vec2 pos = pen.xy + vec2(90.*(r.y-.5), -45.-155.*r.x)*lift;
-    gl_Position = vec4(pos.x/540.-1., 1.-pos.y/960., 0, 1);
+    if (RES.x>RES.y) pos = (pos-vec2(540., 1560.))*.70 + RES*vec2(.5, .815);
+    gl_Position = vec4((pos/RES-.5)*vec2(2., -2.), 0, 1);
     gl_PointSize = mix(pen.z, 4., lift);
     float shine = exp(-abs(age)*38.);
     vec3 ice = mix(vec3(.53, .83, 1.2), vec3(1.15, .76, .67), WARM);
@@ -881,10 +884,11 @@ void main() {
 SPRITE_VS = '''#version 430
 in vec4 a;
 in vec4 b;
+uniform vec2 RES;
 out vec3 col;
 flat out vec2 k;
 void main() {
-    gl_Position = vec4(a.x/540.-1., 1.-a.y/960., 0, 1);
+    gl_Position = vec4((a.xy/RES-.5)*vec2(2., -2.), 0, 1);
     gl_PointSize = max(a.z, 5.)+2.;
     k = vec2(a.w, a.z);
     col = b.rgb*(b.a);
@@ -1126,6 +1130,7 @@ void main() { o = texture(S, uv); }
 # The crystal, ray traced as planes with refraction, up to six bounces inside.
 GEM = '''#version 430
 in vec2 uv;
+uniform vec2 RES;
 uniform vec3 EYE, CW_, CU, CV, CC;
 uniform mat3 CR;
 uniform float ASP, TF, SHY, HI, SOL, MK, SA;
@@ -1319,7 +1324,7 @@ vec4 shade(vec3 ro, vec3 rd, float jt) {
 }
 void main() {
     vec4 s = vec4(0);
-    vec2 px = 2./vec2(1080., 1920.);
+    vec2 px = 2./RES;
     for (int i = 0; i<4; i++) {
         vec2 j = (vec2(i == 0 ? .125 : i == 1 ? -.375 : i == 2 ? .375 : -.125, i == 0 ? .375 : i == 1
             ? .125 : i == 2 ? -.125 : -.375))*px;
@@ -1342,6 +1347,7 @@ void main() {
 # Sky, mountains, trees, cabin and the lake ice.
 WORLD = '''#version 430
 in vec2 uv;
+uniform vec2 RES;
 uniform vec3 EYE, CW_, CU, CV, CC;
 uniform float ASP, TF, SHY, A, LP, RING, RA, LOW, T, WARM, GLOW;
 out vec4 o;
@@ -1512,7 +1518,9 @@ vec2 vor(vec2 p) {
         vec2 g = mg+vec2(i, j), v = g+vec2(h2(n+g), h2(n+g+17.))-f;
         if (dot(mr-v, mr-v)>1e-5) md = min(md, dot(.5*(mr+v), normalize(v-mr)));
     }
-    return vec2(md, id);
+    // A closer site outside the initial search can flip the signed distance.
+    // The crack's exponential falloff needs its magnitude on either side.
+    return vec2(abs(md), id);
 }
 void main() {
     vec2 p = uv*2.-1.;
@@ -1532,7 +1540,7 @@ void main() {
     // inside the ice: cracks at two depths and frozen bubbles
     vec3 lit = vec3(.030, .095, .19)*(.10+.9*exp(-R*R*.30))+vec3(.012, .070, .072)*A+vec3(.05, .17, .34)*RA
         *exp(-pow((R-RING)/.9, 2.));
-    float px = t*TF/960./max(-d.y, .10);
+    float px = t*TF*2./RES.y/max(-d.y, .10);
     vec2 dp = d.xz/-d.y, wv = vec2(vn(g*7.), vn(g*7.+4.))*.045+vec2(vn(g*21.), vn(g*21.+4.))*.012;
     vec2 v1 = vor(g*.55+wv), v2 = vor((g+dp*.10)*1.5+wv*1.5+7.);
     float w1 = .0035+px*.42, w2 = .004+px*1.1, on = smoothstep(.30, .62, vn(g*.9+3.));
@@ -1631,6 +1639,8 @@ class Scene:
         self.v_letter = c.vertex_array(self.p_letter, [(c.buffer(lettering().tobytes()), "4f", "pen")])
         self.p_sprite, self.p_ice = program(SPRITE_VS, SPRITE_FS), program(ICE_VS, ICE_FS)
         self.p_gem, self.p_world, self.p_copy = program(QUAD, GEM), program(QUAD, WORLD), program(QUAD, COPY)
+        for program_with_size in (self.p_letter, self.p_sprite, self.p_gem, self.p_world):
+            program_with_size["RES"].value = (W, H)
         self.p_down, self.p_up, self.p_final = program(QUAD, DOWN), program(QUAD, UP), program(QUAD, FINAL)
         self.full = {p: c.vertex_array(p, []) for p in (self.p_gem, self.p_world, self.p_copy, self.p_down,
                                                         self.p_up, self.p_final)}
@@ -1707,13 +1717,22 @@ class Scene:
                 p[n].value = v
 
     # ---- motion
-    def camera(self, t):
+    def camera(self, t, poster=False):
         """looks down at the flower, glides to the ice for the lake, and climbs back"""
         el = math.radians(curve(t, (0, 45.6), (2.5, 45.6), (6.3, 11.0), (9.8, 8.2), (12.7, 45.6)))
         dist = curve(t, (.6, 4.65), (2.6, 4.60), (3.7, 4.45), (6.6, 6.2), (9.8, 6.9), (12.7, 4.65))
         up = curve(t, (2.7, .20), (6.4, .78), (9.8, .88), (12.7, .20))
         yaw = .20 * math.sin(2 * math.pi * (t / T_END - .10)) \
             + curve(t, (2.9, 0.), (6.4, -.20), (9.6, .06), (12.4, 0.))
+        if W > H:
+            # Lower the camera over the lake to leave the lettering clear of the reflection.
+            lake = curve(t, (2.7, 0.), (6.4, 1.), (10., 1.), (12.7, 0.))
+            el -= math.radians(1.9) * lake
+            dist -= .80 * lake
+            up -= .36 * lake
+        if poster:
+            el, yaw = math.radians(4), -.37
+            dist, up = (3.38, .18) if W > H else (5.9, .29)
         q = t - T_HIT
         jolt = .022 * math.exp(-q / .09) * math.cos(q * 40) if q > 0 else 0.
         at = np.array([0, up + jolt, 0])
@@ -1911,9 +1930,9 @@ class Scene:
         self.quad(self.p_final)
         return np.frombuffer(self.f_out.read(components=3), "u1").reshape(H, W, 3)[::-1].copy()
 
-    def render(self, t):
+    def render(self, t, poster=False):
         c, early = self.ctx, t < 6
-        pose, cam = self.crystal(t), self.camera(t)
+        pose, cam = self.crystal(t), self.camera(t, poster)
 
         beat = phase = 0.
         for b, a in zip(BEATS, (1., .75, .75)):
@@ -1983,7 +2002,7 @@ class Scene:
         if .7 < t < 13.2:
             self.draw_ice(t, cam, mirror, dict(A=aurora, LOW=night, RING=ring, **plant, **view))
         self.draw_grains(t, mirror)
-        if BEATS[1] < t < T_GATHER:
+        if not poster and BEATS[1] < t < T_GATHER:
             self.put(self.p_letter, WRITE=(t - BEATS[1]) / (T_LIGHT - BEATS[1]) * 1.03,
                      MELT=float(ease(T_FREE + .6, T_GATHER, t)), WARM=window * .65)
             self.v_letter.render(moderngl.POINTS)
@@ -1994,16 +2013,29 @@ class Scene:
 
 # --------------------------------------------------------------- run
 def main():
+    global W, H, TAN, SHIFT
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--landscape", action="store_true", help="frame the scene for a widescreen display")
+    ap.add_argument("--poster", help="save a title-screen still without lettering")
+    ap.add_argument("--web", action="store_true", help="encode a smaller 30 fps video for the website")
     ap.add_argument("--scale", type=float, default=None, help="live window scale")
     ap.add_argument("--snap", help="save PNGs at these seconds and exit, e.g. 0,2.3,9.3")
     ap.add_argument("--out", default="snaps", help="output folder for --snap")
     ap.add_argument("--video", help="save as 60 fps mp4 (needs ffmpeg)")
     args = ap.parse_args()
+    if args.landscape:
+        W, H, TAN, SHIFT = 1920, 1080, .414, .145
+    if args.poster:
+        TAN, SHIFT = .432, -.24
 
     t0 = time.perf_counter()
     sc = Scene()
     print(f"ready in {time.perf_counter() - t0:.1f}s, {sc.gpu}")
+
+    if args.poster:
+        frame = sc.render(9.1, poster=True)
+        pygame.image.save(pygame.image.frombuffer(frame.tobytes(), (W, H), "RGB"), args.poster)
+        return
 
     if args.snap:
         os.makedirs(args.out, exist_ok=True)
@@ -2014,15 +2046,17 @@ def main():
         return
 
     if args.video:
+        step = 2 if args.web else 1
+        scale = ("1600:900:" if args.landscape else "720:1280:") if args.web else ""
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-               "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-               "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709",
+               "-s", f"{W}x{H}", "-r", str(FPS // step), "-i", "-",
+               "-vf", "scale=" + scale + "out_color_matrix=bt709:out_range=tv", "-colorspace", "bt709",
                "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-               "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
+               "-c:v", "libx264", "-preset", "fast", "-crf", "23" if args.web else "16", "-pix_fmt", "yuv420p",
                "-movflags", "+faststart", args.video]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         t1 = time.perf_counter()
-        for i in range(FRAMES):
+        for i in range(0, FRAMES, step):
             proc.stdin.write(sc.render(i / FPS).tobytes())
             if i % 60 == 0:
                 print(f"\r{i / FPS:5.1f}/{T_END:.1f} s", end="", flush=True)
@@ -2033,7 +2067,8 @@ def main():
         return
 
     pygame.init()
-    scale = args.scale or min(1.0, (pygame.display.Info().current_h - 120) / H)
+    display = pygame.display.Info()
+    scale = args.scale or min(1.0, (display.current_h - 120) / H, (display.current_w - 80) / W)
     win = pygame.display.set_mode((int(W * scale), int(H * scale)))
     pygame.display.set_caption("Ice Flower for Lynn Boulos")
     clock = pygame.time.Clock()

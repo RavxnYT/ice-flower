@@ -1,0 +1,246 @@
+@font-face {
+  font-family: Cormorant;
+  src: url(assets/cormorant.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Cormorant;
+  src: url(assets/cormorant-italic.woff2) format("woff2");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --edge: clamp(16px, 3.6vmin, 48px);
+  --foot: max(var(--edge), env(safe-area-inset-bottom));
+  --glass: 1px solid rgba(206, 232, 255, .38);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  color: #f4faff;
+  background: #060d1b;
+  font: 400 16px/1.5 system-ui, sans-serif;
+  overflow: hidden;
+}
+main, section, .scene, .snow, #intro::before {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+main { isolation: isolate }
+section { outline: none }
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+button, a { color: inherit; -webkit-tap-highlight-color: transparent }
+button, #watch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  font: inherit;
+  transition: background .25s, box-shadow .25s, transform .25s, opacity .25s;
+}
+button { width: 44px; height: 44px; border-radius: 50% }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 4px }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.filled { fill: currentColor; stroke: none }
+.circle {
+  position: absolute;
+  border: var(--glass);
+  color: #e3f1ff;
+  background: rgba(6, 22, 46, .27);
+  backdrop-filter: blur(8px);
+}
+#about, #expand { bottom: var(--foot) }
+#about, #back { left: max(var(--edge), env(safe-area-inset-left)) }
+#expand { right: max(var(--edge), env(safe-area-inset-right)) }
+#expand svg { width: 19px }
+
+/* The title occupies the open sky, above the ridge in both camera setups. */
+#intro { text-align: center; isolation: isolate }
+.scene {
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.09) saturate(1.14);
+}
+#intro::before {
+  content: "";
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 37% 30% at 50% 18%, #09152f80, transparent),
+    linear-gradient(180deg, #030b235c, transparent 44%, transparent 60%, #030a1bcd 100%),
+    radial-gradient(ellipse at center, transparent 37%, #010a2152 100%);
+}
+.snow { pointer-events: none; z-index: -1 }
+.snow i {
+  position: absolute;
+  top: -10px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #edfbff;
+  box-shadow: 0 0 6px #bcf4ff;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  from { transform: translate(0, 0) }
+  50% { transform: translate(36px, 52vh) }
+  to { transform: translate(-14px, 104vh) }
+}
+header {
+  position: absolute;
+  width: 100%;
+  top: 18%;
+  transform: translateY(-50%);
+  text-shadow: 0 2px 20px #04132f, 0 0 35px #9be1ff44;
+}
+.bloom { display: block; width: clamp(34px, 6.5vh, 72px); margin: auto; filter: drop-shadow(0 0 7px #9cd9ff88) }
+h1, h2 {
+  font: 500 1em/1 Cormorant, Georgia, serif;
+  letter-spacing: -.035em;
+  margin: 0;
+}
+h1 {
+  margin-top: .04em;
+  font-size: min(14.5vh, 15.6vw, 168px);
+  color: #f8fcff;
+  white-space: nowrap;
+}
+h1 em { font-style: italic }
+.dedication {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6em;
+  margin: clamp(10px, 2.1vh, 27px) 0 0;
+  text-transform: uppercase;
+  color: #f4faff;
+  font-size: clamp(11px, 1.55vh, 15px);
+  font-weight: 500;
+  letter-spacing: .37em;
+}
+.dedication::before, .dedication::after {
+  content: "";
+  width: clamp(35px, 6vw, 92px);
+  height: 8px;
+  background: linear-gradient(90deg, transparent, #ffe1bd);
+  clip-path: polygon(0 44%, calc(100% - 8px) 44%, calc(100% - 4px) 0, 100% 50%, calc(100% - 4px) 100%, calc(100% - 8px) 56%, 0 56%);
+}
+.dedication::after { transform: rotate(180deg) }
+.invitation {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  top: 86%;
+  transform: translateY(-50%);
+}
+#watch {
+  gap: 13px;
+  padding: 0 32px;
+  height: 56px;
+  border-radius: 50px;
+  border: 1px solid #dbf3ff99;
+  background: linear-gradient(170deg, #a8dcff30, #173a5d45), #081d38a8;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 0 32px #5acfff21, inset 0 1px 10px #e6fbff18;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: .035em;
+  text-decoration: none;
+}
+#watch svg { width: 16px; height: 16px }
+#watch.busy svg { border: 2px solid #ffffff4a; border-top-color: white; border-radius: 50%; animation: spin 1s linear infinite }
+#watch.busy path { display: none }
+@keyframes spin { to { transform: rotate(360deg) } }
+#message { position: absolute; width: 100%; margin: 9px auto; font-size: 13px }
+@media (hover:hover) {
+  #watch:hover { transform: translateY(-2px); background: #30648aac; box-shadow: 0 0 40px #72dcff55 }
+  button:hover { background: #bbddff26 }
+}
+
+/* Keep the handwriting in frame on very long or very wide screens. */
+#film { display: grid; place-items: center; background: #060d1b }
+video { display: block; width: 100%; height: 100%; position: absolute; object-fit: cover }
+video.wide { max-width: 192dvh; max-height: 148vw }
+video.tall { max-width: 66dvh; max-height: 213vw }
+#back, .transport, #film:not([hidden]) + #expand {
+  top: max(var(--edge), env(safe-area-inset-top));
+  bottom: auto;
+}
+.controls { transition: opacity .3s }
+.transport {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(460px, 100% - 152px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 5px;
+  background: #051327c9;
+  border: var(--glass);
+  border-radius: 32px;
+  backdrop-filter: blur(14px);
+}
+.transport svg { width: 18px }
+#seek {
+  appearance: none;
+  margin: 0;
+  min-width: 42px;
+  flex: 1;
+  cursor: pointer;
+  height: 34px;
+  background: linear-gradient(to right, #fff var(--progress, 0%), #adcad54f 0) center / 100% 3px no-repeat;
+}
+#seek::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; border-radius: 50%; background: white }
+#seek::-moz-range-thumb { width: 10px; height: 10px; border: none; border-radius: 50%; background: white }
+main.quiet { cursor: none }
+main.quiet .controls, main.quiet #expand { opacity: 0; pointer-events: none }
+
+dialog {
+  width: min(385px, 90vw);
+  max-height: 90dvh;
+  text-align: center;
+  padding: 42px 32px 34px;
+  color: #edf6ff;
+  background: #09192bee;
+  border: var(--glass);
+  border-radius: 22px;
+}
+dialog::backdrop { background: #00081888; backdrop-filter: blur(12px) }
+dialog form { position: absolute; top: 8px; right: 8px }
+h2 { margin: 18px 0; font-size: 37px }
+dialog p { font-size: 15px; line-height: 1.7; color: #e2ebf4 }
+.credit, .source { font-size: 13px; color: #bad1e8 }
+dialog a { text-underline-offset: 4px }
+@media (max-aspect-ratio: 4/5) {
+  header { top: max(23%, 136px) }
+  h1 { font-size: 17vw }
+  .dedication { font-size: clamp(10px, 2.6vw, 14px); letter-spacing: .28em; gap: 1.2em }
+  .bloom { width: 12vw }
+  .invitation { top: 84% }
+  #watch { height: 52px; padding-inline: 26px; font-size: 14px }
+}
+@media (max-height: 530px) {
+  header { top: 17% }
+  header .bloom { width: 7vh }
+  .dedication { margin-top: 1.5vh; font-size: 9px }
+  #watch { height: 42px; padding: 0 20px; font-size: 13px }
+  .circle { width: 40px; height: 40px }
+}
+@media (max-width: 420px) {
+  .transport { gap: 2px; padding: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none }
+  button, #watch, .controls { transition: none }
+}

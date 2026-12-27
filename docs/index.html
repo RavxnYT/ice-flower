@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070f22">
+  <title>Ice Flower · For Lynn Boulos</title>
+  <meta name="description" content="A flower of ice blooms under the northern lights. A short, silent animation for Lynn Boulos.">
+  <meta property="og:title" content="Ice Flower · For Lynn Boulos">
+  <meta property="og:description" content="A flower of ice blooms under the northern lights.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ravxnyt.github.io/ice-flower/">
+  <meta property="og:image" content="https://ravxnyt.github.io/ice-flower/assets/share.jpg">
+  <meta property="og:image:alt" content="An ice flower on a frozen lake under the northern lights">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/bloom.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="assets/cormorant.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="assets/cormorant-italic.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="flower.js" defer></script>
+</head>
+<body>
+  <main>
+    <section id="intro" aria-labelledby="title">
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" srcset="assets/portrait.webp">
+        <img class="scene" src="assets/landscape.webp" alt="" fetchpriority="high">
+      </picture>
+      <div class="snow" aria-hidden="true"></div>
+      <header>
+        <img class="bloom" src="assets/bloom.svg" alt="">
+        <h1 id="title">Ice <em>Flower</em></h1>
+        <p class="dedication">For Lynn Boulos</p>
+      </header>
+      <div class="invitation">
+        <a id="watch" href="assets/portrait.mp4">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="filled" d="M6 4.9q0-2.5 2.2-1.2l12 7q2 1.3 0 2.6l-12 7Q6 21.6 6 19Z"/></svg>
+          Watch it bloom
+        </a>
+        <p id="message" role="status"></p>
+      </div>
+      <button id="about" class="circle" aria-label="About Ice Flower" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 10h2v8m-2 0h4"/><circle class="filled" cx="12" cy="6" r="1.25"/></svg>
+      </button>
+    </section>
+
+    <section id="film" aria-label="Ice Flower animation" hidden>
+      <video id="movie" loop playsinline muted preload="none" aria-describedby="story"></video>
+      <p class="sr-only" id="story">A falling crystal opens into a flower. Its pulse wakes a field of ice flowers. As the aurora rises, the words “For Lynn Boulos” appear below the petals. The glowing letters turn rose gold and drift away like snow.</p>
+      <div class="controls">
+        <button id="back" class="circle" aria-label="Return to title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+        </button>
+        <div class="transport">
+          <button id="toggle" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path id="toggle-icon" class="filled" d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+          </button>
+          <input id="seek" type="range" value="0" min="0" step="0.01" max="16.37" aria-label="Animation position">
+          <button id="restart" aria-label="Restart animation">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 1.7 6M3 5v6h6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+    <button id="expand" class="circle" aria-label="Enter fullscreen" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+    </button>
+  </main>
+
+  <dialog aria-labelledby="about-title">
+    <form method="dialog">
+      <button aria-label="Close" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+      </button>
+    </form>
+    <img class="bloom" src="assets/bloom.svg" alt="">
+    <h2 id="about-title">For Lynn Boulos</h2>
+    <p>One crystal, three heartbeats. The first wakes the flowers, the second lights the sky, and the third lights a window across the lake.</p>
+    <p class="credit">A silent loop adapted from <a href="https://github.com/koinoxlovesentropy/ice-flower">Ice Flower</a> by koinoxlovesentropy.</p>
+    <a class="source" href="https://github.com/RavxnYT/ice-flower">View source on GitHub</a>
+  </dialog>
+</body>
+</html>
