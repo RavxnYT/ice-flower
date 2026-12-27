@@ -1,28 +1,41 @@
-# ice-flower
+# Ice Flower for Lynn Boulos
 
-A crystal hits a frozen lake, opens into a flower, and its heartbeat wakes the lake around it.
-A seamless loop in Python, numpy and GLSL (moderngl), no 3D engine and no image files.
+A crystal lands on a frozen lake and opens into a flower. Its first heartbeat sends
+hundreds of flowers to the far shore. The second brings out the northern lights,
+and **For Lynn Boulos** appears in frost. On the third, a cabin window lights up
+and the letters turn rose gold.
 
-<img src="cover.jpg" width="320" alt="ice-flower">
+<p align="center">
+  <img src="cover.jpg" width="360" alt="For Lynn Boulos in glowing script below a field of ice flowers and the northern lights">
+</p>
 
-The first heartbeat grows a field of flowers out to the shore, the second brings the northern
-lights, and the third turns on the light in a cabin. Then every flower falls apart into grains
-of light. The grains of the first one fly back up and become the crystal again.
+The letters and petals scatter into grains of light. The first flower rises from the
+lake as a crystal, ready to fall again.
 
-## Run
+## Run the animation
 
+The renderer needs OpenGL 4.3. This version was tested on Windows with Python
+3.12 and Intel UHD Graphics. From the project directory, run
+
+```sh
+python -m pip install -r requirements.txt
+python ice_flower.py
 ```
-pip install -r requirements.txt
-python ice_flower.py                          # live preview, space restarts, esc quits
-python ice_flower.py --snap 0,2.3,9.3         # save frames as PNG to ./snaps
-python ice_flower.py --video ice_flower.mp4   # render the full 16.4 s loop (needs ffmpeg)
-```
 
-Needs a GPU with OpenGL 4.3, so it won't run on macOS. Only tested on Windows with an NVIDIA
-card. The music and the scrolling code in the Instagram version aren't part of this, and the
-picture is framed a bit closer because of that.
+Press **Space** to restart or **Esc** to quit. To save the dedication as a PNG in
+`snaps/`, or render the full 16.4-second loop at 1080 × 1920 and 60 fps, use
+
+```sh
+python ice_flower.py --snap 9.1
+python ice_flower.py --video for_lynn_boulos.mp4  # requires ffmpeg on PATH
+```
 
 ## How it works
+
+[`dedication.py`](dedication.py) draws Lynn's name with cubic Bézier curves.
+The renderer samples evenly spaced points along each stroke, giving downstrokes
+more weight. A shader lights the points in pen order and lifts them off the ice
+as the petals dissolve. The animation needs no font or image files.
 
 The flower is a mesh of 17 petals and 11 needles. The petals are drawn as see-through ice with
 frost on the tips and veins, sorted back to front. The same petals also carry about 900,000
@@ -38,6 +51,7 @@ one, and each starts to grow when the ring on the ice reaches it.
 Events are timed in beats, 18 of them at 66 BPM. The snow and everything else are back
 where they started after those 18 beats, so the loop has no visible seam.
 
-## License
+## Credits
 
-MIT
+Adapted from [ice-flower by koinoxlovesentropy](https://github.com/koinoxlovesentropy/ice-flower)
+under the [MIT License](LICENSE).

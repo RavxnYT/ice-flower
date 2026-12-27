@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Ice flower: a crystal hits a frozen lake, opens into a flower, and its heartbeat wakes the lake.
+"""Ice Flower for Lynn Boulos
 
 A 16.4 s seamless loop (9:16, 1080x1920, 60 fps). Python, numpy and GLSL through
 moderngl, no 3D engine and no image files.
 
   1. Impact  - the crystal lands, frost branches over the ice, its shards open as petals.
   2. Lake    - the first heartbeat runs outward and a field of flowers grows behind it.
-  3. Sky     - the second one wakes the northern lights, the third lights a cabin window.
+  3. Sky     - the northern lights write Lynn's name as the cabin window lights up.
   4. Return  - the flowers fall apart into grains, which build the crystal again.
 
   python ice_flower.py                                # live preview
   python ice_flower.py --snap 0,2.3,9.3 --out snaps
-  python ice_flower.py --video ice_flower.mp4         # needs ffmpeg
+  python ice_flower.py --video for_lynn_boulos.mp4    # needs ffmpeg
 """
 import argparse
 import copy
@@ -24,6 +24,8 @@ import time
 import moderngl
 import numpy as np
 import pygame
+
+from dedication import lettering
 
 W, H, FPS = 1080, 1920, 60
 FRAMES = 982                                    # 18 beats at 66 BPM
@@ -855,6 +857,27 @@ void main() {
 }
 '''
 
+LETTER_VS = '''#version 430
+in vec4 pen;
+uniform float WRITE, MELT, WARM;
+out vec3 col;
+void main() {
+    // A bright nib trails frost, which lifts off the ice as the flower dissolves.
+    float id = float(gl_VertexID);
+    vec2 r = fract(sin(vec2(id, id+17.3)*vec2(32.17, 77.93))*43758.5453);
+    float age = WRITE-pen.w;
+    float ink = smoothstep(0., pen.w == 0. ? .16 : .025, age);
+    float lift = smoothstep(0., .72, MELT-.28*r.x);
+    vec2 pos = pen.xy + vec2(90.*(r.y-.5), -45.-155.*r.x)*lift;
+    gl_Position = vec4(pos.x/540.-1., 1.-pos.y/960., 0, 1);
+    gl_PointSize = mix(pen.z, 4., lift);
+    float shine = exp(-abs(age)*38.);
+    vec3 ice = mix(vec3(.53, .83, 1.2), vec3(1.15, .76, .67), WARM);
+    if (pen.w == 0.) ice = vec3(1.15, .69, .40);
+    col = (ice+shine*vec3(2.6, 1.5, .8))*ink*(1.-lift)*(.95+.3*r.y)*6./pen.z;
+}
+'''
+
 SPRITE_VS = '''#version 430
 in vec4 a;
 in vec4 b;
@@ -1604,6 +1627,8 @@ class Scene:
             return c.program(vertex_shader=vs, fragment_shader=fs)
 
         self.p_grain, self.p_frost = program(GRAIN_VS, GRAIN_FS), program(FROST_VS, GRAIN_FS)
+        self.p_letter = program(LETTER_VS, GRAIN_FS)
+        self.v_letter = c.vertex_array(self.p_letter, [(c.buffer(lettering().tobytes()), "4f", "pen")])
         self.p_sprite, self.p_ice = program(SPRITE_VS, SPRITE_FS), program(ICE_VS, ICE_FS)
         self.p_gem, self.p_world, self.p_copy = program(QUAD, GEM), program(QUAD, WORLD), program(QUAD, COPY)
         self.p_down, self.p_up, self.p_final = program(QUAD, DOWN), program(QUAD, UP), program(QUAD, FINAL)
@@ -1958,6 +1983,10 @@ class Scene:
         if .7 < t < 13.2:
             self.draw_ice(t, cam, mirror, dict(A=aurora, LOW=night, RING=ring, **plant, **view))
         self.draw_grains(t, mirror)
+        if BEATS[1] < t < T_GATHER:
+            self.put(self.p_letter, WRITE=(t - BEATS[1]) / (T_LIGHT - BEATS[1]) * 1.03,
+                     MELT=float(ease(T_FREE + .6, T_GATHER, t)), WARM=window * .65)
+            self.v_letter.render(moderngl.POINTS)
         self.v_sprite.render(moderngl.POINTS, vertices=self.sprites(t, cam, pose))
         c.disable(moderngl.BLEND)
         return self.finish()
@@ -2006,7 +2035,7 @@ def main():
     pygame.init()
     scale = args.scale or min(1.0, (pygame.display.Info().current_h - 120) / H)
     win = pygame.display.set_mode((int(W * scale), int(H * scale)))
-    pygame.display.set_caption("ice flower")
+    pygame.display.set_caption("Ice Flower for Lynn Boulos")
     clock = pygame.time.Clock()
     start = time.perf_counter()
     while True:
